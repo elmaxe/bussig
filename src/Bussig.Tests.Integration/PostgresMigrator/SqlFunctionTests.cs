@@ -1109,7 +1109,7 @@ public class SqlFunctionTests
             new NpgsqlParameter<TimeSpan> { TypedValue = delay ?? TimeSpan.Zero },
             new NpgsqlParameter<string>
             {
-                TypedValue = """{"message-types":["test"]}""",
+                TypedValue = """{"messageTypes":["test"]}""",
                 NpgsqlDbType = NpgsqlDbType.Jsonb,
             },
             new NpgsqlParameter<int> { TypedValue = 0 },

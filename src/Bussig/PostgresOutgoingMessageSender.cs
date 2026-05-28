@@ -100,7 +100,7 @@ internal sealed class PostgresOutgoingMessageSender : IOutgoingMessageSender
             new NpgsqlParameter<TimeSpan> { TypedValue = message.Delay ?? TimeSpan.Zero },
             new NpgsqlParameter<string>
             {
-                TypedValue = message.HeadersJson,
+                TypedValue = message.EnvelopeJson,
                 NpgsqlDbType = NpgsqlDbType.Jsonb,
             },
             new NpgsqlParameter<int> { TypedValue = message.MessageVersion },

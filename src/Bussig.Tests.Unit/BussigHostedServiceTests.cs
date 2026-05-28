@@ -62,8 +62,14 @@ public class BussigHostedServiceTests
     {
         // Arrange
         var callOrder = new List<string>();
-        _observerMock.Setup(o => o.PreStartAsync()).Callback(() => callOrder.Add("PreStart")).Returns(Task.CompletedTask);
-        _observerMock.Setup(o => o.PostStartAsync()).Callback(() => callOrder.Add("PostStart")).Returns(Task.CompletedTask);
+        _observerMock
+            .Setup(o => o.PreStartAsync())
+            .Callback(() => callOrder.Add("PreStart"))
+            .Returns(Task.CompletedTask);
+        _observerMock
+            .Setup(o => o.PostStartAsync())
+            .Callback(() => callOrder.Add("PostStart"))
+            .Returns(Task.CompletedTask);
         var sut = CreateSut();
 
         // Act
@@ -108,8 +114,14 @@ public class BussigHostedServiceTests
     {
         // Arrange
         var callOrder = new List<string>();
-        _observerMock.Setup(o => o.PreStopAsync()).Callback(() => callOrder.Add("PreStop")).Returns(Task.CompletedTask);
-        _observerMock.Setup(o => o.PostStopAsync()).Callback(() => callOrder.Add("PostStop")).Returns(Task.CompletedTask);
+        _observerMock
+            .Setup(o => o.PreStopAsync())
+            .Callback(() => callOrder.Add("PreStop"))
+            .Returns(Task.CompletedTask);
+        _observerMock
+            .Setup(o => o.PostStopAsync())
+            .Callback(() => callOrder.Add("PostStop"))
+            .Returns(Task.CompletedTask);
         var sut = CreateSut();
         await sut.StartAsync(CancellationToken.None);
 

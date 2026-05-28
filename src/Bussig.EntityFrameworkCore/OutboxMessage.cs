@@ -6,7 +6,7 @@ public sealed class OutboxMessage
     public Guid MessageId { get; set; }
     public string QueueName { get; set; } = null!;
     public byte[] Body { get; set; } = null!;
-    public string? HeadersJson { get; set; }
+    public string? EnvelopeJson { get; set; }
     public short? Priority { get; set; }
     public TimeSpan? Delay { get; set; }
     public int MessageVersion { get; set; } = 1;

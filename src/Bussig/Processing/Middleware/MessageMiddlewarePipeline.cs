@@ -80,6 +80,7 @@ internal sealed class MessageMiddlewarePipeline
         IReadOnlyList<Type> globalMiddleware,
         IReadOnlyList<Type> processorMiddleware,
         bool attachmentsEnabled,
+        bool encryptionEnabled,
         IServiceProvider serviceProvider
     )
     {
@@ -88,19 +89,24 @@ internal sealed class MessageMiddlewarePipeline
         // Default pipeline order:
         // 1. ErrorHandlingMiddleware (outermost - catches exceptions)
         // 2. LockRenewalMiddleware (renews lock during processing)
-        // 3. Global user middleware
-        // 4. Per-processor user middleware
-        // 5. DeserializationMiddleware
-        // 6. EnvelopeMiddleware
-        // 7. AttachmentMiddleware (optional - downloads attachments)
-        // 8. ProcessorInvocationMiddleware (terminal)
+        // 3. EnvelopeDeserializationMiddleware (parses envelope JSON + delivery headers)
+        // 4. IncomingDecryptionMiddleware (optional - decrypts body bytes in-place)
+        // 5. Global user middleware
+        // 6. Per-processor user middleware
+        // 7. BodyDeserializationMiddleware (uses envelope.ContentType to pick serializer)
+        // 8. AttachmentMiddleware (optional - downloads attachments)
+        // 9. ProcessorInvocationMiddleware (terminal)
 
         allMiddleware.Add(typeof(ErrorHandlingMiddleware));
         allMiddleware.Add(typeof(LockRenewalMiddleware));
+        allMiddleware.Add(typeof(EnvelopeDeserializationMiddleware));
+        if (encryptionEnabled)
+        {
+            allMiddleware.Add(typeof(IncomingDecryptionMiddleware));
+        }
         allMiddleware.AddRange(globalMiddleware);
         allMiddleware.AddRange(processorMiddleware);
-        allMiddleware.Add(typeof(DeserializationMiddleware));
-        allMiddleware.Add(typeof(EnvelopeMiddleware));
+        allMiddleware.Add(typeof(BodyDeserializationMiddleware));
         if (attachmentsEnabled)
         {
             allMiddleware.Add(typeof(AttachmentMiddleware));

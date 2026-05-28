@@ -9,7 +9,7 @@ public sealed record IncomingMessage
     public required long MessageDeliveryId { get; init; }
     public required Guid LockId { get; init; }
     public required byte[] Body { get; init; }
-    public required string? Headers { get; init; }
+    public required string? Envelope { get; init; }
     public required string? MessageDeliveryHeaders { get; init; }
     public required int DeliveryCount { get; init; }
     public required int MaxDeliveryCount { get; init; }

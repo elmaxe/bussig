@@ -301,7 +301,7 @@ public class LockRenewalMiddlewareTests
             MessageDeliveryId = deliveryId,
             LockId = lockId ?? Guid.NewGuid(),
             Body = [],
-            Headers = null,
+            Envelope = null,
             MessageDeliveryHeaders = null,
             DeliveryCount = 1,
             MaxDeliveryCount = 5,

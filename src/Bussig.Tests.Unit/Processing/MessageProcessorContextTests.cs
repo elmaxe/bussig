@@ -331,6 +331,7 @@ public class MessageProcessorContextTests
             MessageId = messageId ?? Guid.NewGuid(),
             SentAt = sentAt ?? DateTimeOffset.UtcNow,
             MessageTypes = messageTypes ?? ["urn:message:TestMessage"],
+            ContentType = "application/json",
             CorrelationId = correlationId,
             Headers = headers ?? new Dictionary<string, string>(),
         };

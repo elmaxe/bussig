@@ -47,7 +47,7 @@ internal sealed class OutboxSender(
             MessageId = message.MessageId,
             QueueName = message.QueueName,
             Body = message.Body,
-            HeadersJson = message.HeadersJson,
+            EnvelopeJson = message.EnvelopeJson,
             Priority = message.Priority,
             Delay = message.Delay,
             MessageVersion = message.MessageVersion,

@@ -17,6 +17,7 @@ public sealed class QueueConsumerFactory
     private readonly ILoggerFactory _loggerFactory;
     private readonly IReadOnlyList<Type> _globalMiddleware;
     private readonly bool _attachmentsEnabled;
+    private readonly bool _encryptionEnabled;
 
     public QueueConsumerFactory(
         IServiceScopeFactory scopeFactory,
@@ -24,7 +25,8 @@ public sealed class QueueConsumerFactory
         IDistributedLockManager lockManager,
         ILoggerFactory loggerFactory,
         IReadOnlyList<Type> globalMiddleware,
-        bool attachmentsEnabled
+        bool attachmentsEnabled,
+        bool encryptionEnabled
     )
     {
         _scopeFactory = scopeFactory;
@@ -33,6 +35,7 @@ public sealed class QueueConsumerFactory
         _loggerFactory = loggerFactory;
         _globalMiddleware = globalMiddleware;
         _attachmentsEnabled = attachmentsEnabled;
+        _encryptionEnabled = encryptionEnabled;
     }
 
     public QueueConsumer Create(ProcessorRegistration registration)
@@ -49,6 +52,7 @@ public sealed class QueueConsumerFactory
             Options = registration.Options,
             GlobalMiddleware = _globalMiddleware,
             AttachmentsEnabled = _attachmentsEnabled,
+            EncryptionEnabled = _encryptionEnabled,
         };
 
         var concurrencySemaphore = new SemaphoreSlim(

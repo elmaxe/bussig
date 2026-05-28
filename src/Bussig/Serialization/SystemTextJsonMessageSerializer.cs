@@ -12,6 +12,8 @@ public sealed class SystemTextJsonMessageSerializer : IMessageSerializer
         _options = options ?? new JsonSerializerOptions(JsonSerializerDefaults.Web);
     }
 
+    public string ContentType => "application/json";
+
     public byte[] SerializeToUtf8Bytes<T>(T message) =>
         JsonSerializer.SerializeToUtf8Bytes(message, _options);
 

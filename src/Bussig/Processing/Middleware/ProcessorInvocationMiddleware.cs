@@ -56,7 +56,7 @@ internal sealed class ProcessorInvocationMiddleware : IMessageMiddleware
             var processorContext = CreateContext(
                 context.Messages[i],
                 context.DeserializedMessages[i],
-                context.Envelopes[i].Envelope,
+                context.Envelopes[i],
                 context.DeliveryInfos[i],
                 context.MessageType
             );

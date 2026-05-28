@@ -69,6 +69,10 @@ public static class BussigHostedServiceExtensions
 
         services.AddSingleton<IPostgresTransactionAccessor, PostgresTransactionAccessor>();
         services.AddSingleton<IMessageSerializer, SystemTextJsonMessageSerializer>();
+        services.AddSingleton<IMessageSerializerRegistry>(sp => new MessageSerializerRegistry(
+            sp.GetServices<IMessageSerializer>(),
+            sp.GetRequiredService<IMessageSerializer>()
+        ));
         services.AddSingleton<PostgresQueueCreator>();
         services.AddSingleton<IOutgoingMessageSender, PostgresOutgoingMessageSender>();
         services.AddSingleton<IBus, Bus>();
@@ -94,13 +98,21 @@ public static class BussigHostedServiceExtensions
         }
 
         // Register built-in middleware (unified pipeline for both single and batch)
-        RegisterBuiltInMiddleware(services, configurator.AttachmentsEnabled);
+        RegisterBuiltInMiddleware(
+            services,
+            configurator.AttachmentsEnabled,
+            configurator.EncryptionEnabled
+        );
 
         // Register user-defined global middleware
         RegisterUserMiddleware(services, configurator);
 
         // Register built-in outgoing middleware
-        RegisterBuiltInOutgoingMiddleware(services, configurator.AttachmentsEnabled);
+        RegisterBuiltInOutgoingMiddleware(
+            services,
+            configurator.AttachmentsEnabled,
+            configurator.EncryptionEnabled
+        );
 
         // Register user-defined outgoing middleware
         RegisterUserOutgoingMiddleware(services, configurator);
@@ -109,7 +121,8 @@ public static class BussigHostedServiceExtensions
         services.AddSingleton(provider =>
             OutgoingMessageMiddlewarePipeline.CreateDefault(
                 configurator.GlobalSendMiddleware,
-                configurator.AttachmentsEnabled
+                configurator.AttachmentsEnabled,
+                configurator.EncryptionEnabled
             )
         );
 
@@ -130,7 +143,8 @@ public static class BussigHostedServiceExtensions
                 lockManager,
                 loggerFactory,
                 configurator.GlobalMiddleware,
-                configurator.AttachmentsEnabled
+                configurator.AttachmentsEnabled,
+                configurator.EncryptionEnabled
             );
         });
 
@@ -143,14 +157,19 @@ public static class BussigHostedServiceExtensions
 
     private static void RegisterBuiltInMiddleware(
         IServiceCollection services,
-        bool attachmentsEnabled
+        bool attachmentsEnabled,
+        bool encryptionEnabled
     )
     {
         // Unified middleware (works for both single-message and batch processing)
         services.AddScoped<ErrorHandlingMiddleware>();
         services.AddScoped<LockRenewalMiddleware>();
-        services.AddScoped<DeserializationMiddleware>();
-        services.AddScoped<EnvelopeMiddleware>();
+        services.AddScoped<EnvelopeDeserializationMiddleware>();
+        if (encryptionEnabled)
+        {
+            services.AddScoped<IncomingDecryptionMiddleware>();
+        }
+        services.AddScoped<BodyDeserializationMiddleware>();
         if (attachmentsEnabled)
         {
             services.AddScoped<AttachmentMiddleware>();
@@ -184,14 +203,20 @@ public static class BussigHostedServiceExtensions
 
     private static void RegisterBuiltInOutgoingMiddleware(
         IServiceCollection services,
-        bool attachmentsEnabled
+        bool attachmentsEnabled,
+        bool encryptionEnabled
     )
     {
         if (attachmentsEnabled)
         {
             services.AddScoped<OutgoingAttachmentMiddleware>();
         }
-        services.AddScoped<OutgoingSerializationMiddleware>();
+        services.AddScoped<OutgoingBodySerializationMiddleware>();
+        if (encryptionEnabled)
+        {
+            services.AddScoped<OutgoingEncryptionMiddleware>();
+        }
+        services.AddScoped<OutgoingEnvelopeSerializationMiddleware>();
         services.AddScoped<OutgoingSenderMiddleware>();
     }
 

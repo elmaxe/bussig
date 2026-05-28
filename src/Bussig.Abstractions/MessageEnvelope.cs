@@ -21,9 +21,20 @@ public sealed record MessageEnvelope
     public required IReadOnlyList<string> MessageTypes { get; init; }
 
     /// <summary>
+    /// The media type of the body, used by the receiver to select the matching
+    /// <see cref="IMessageSerializer"/> (e.g. "application/json").
+    /// </summary>
+    public required string ContentType { get; init; }
+
+    /// <summary>
     /// Optional correlation ID for tracking related messages across services.
     /// </summary>
     public Guid? CorrelationId { get; init; }
+
+    /// <summary>
+    /// Encryption metadata when the body is encrypted; null for plaintext bodies.
+    /// </summary>
+    public EncryptionMetadata? Encryption { get; init; }
 
     /// <summary>
     /// User-defined headers attached to the message.

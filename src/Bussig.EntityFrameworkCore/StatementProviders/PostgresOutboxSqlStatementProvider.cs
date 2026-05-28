@@ -20,7 +20,7 @@ public sealed class PostgresOutboxSqlStatementProvider : OutboxSqlStatementProvi
                 sb.Append(Q(columns.MessageId)).Append(", ");
                 sb.Append(Q(columns.QueueName)).Append(", ");
                 sb.Append(Q(columns.Body)).Append(", ");
-                sb.Append(Q(columns.HeadersJson)).Append(", ");
+                sb.Append(Q(columns.EnvelopeJson)).Append(", ");
                 sb.Append(Q(columns.Priority)).Append(", ");
                 sb.Append(Q(columns.Delay)).Append(", ");
                 sb.Append(Q(columns.MessageVersion)).Append(", ");

@@ -4,7 +4,7 @@ public sealed class OutgoingMessage
 {
     public string QueueName { get; }
     public byte[] Body { get; }
-    public string HeadersJson { get; }
+    public string EnvelopeJson { get; }
 
     public Guid MessageId { get; init; }
     public short? Priority { get; init; }
@@ -13,7 +13,7 @@ public sealed class OutgoingMessage
     public DateTimeOffset? ExpirationTime { get; init; }
     public Guid? SchedulingTokenId { get; init; }
 
-    public OutgoingMessage(Guid messageId, string queueName, byte[] body, string headersJson)
+    public OutgoingMessage(Guid messageId, string queueName, byte[] body, string envelopeJson)
     {
         if (string.IsNullOrWhiteSpace(queueName))
         {
@@ -23,6 +23,6 @@ public sealed class OutgoingMessage
         MessageId = messageId;
         QueueName = queueName;
         Body = body ?? throw new ArgumentNullException(nameof(body));
-        HeadersJson = headersJson ?? throw new ArgumentNullException(nameof(headersJson));
+        EnvelopeJson = envelopeJson ?? throw new ArgumentNullException(nameof(envelopeJson));
     }
 }

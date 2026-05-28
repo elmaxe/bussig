@@ -16,24 +16,42 @@ namespace EFCore.Migrations
                 name: "OutboxMessage",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Id = table
+                        .Column<long>(type: "bigint", nullable: false)
+                        .Annotation(
+                            "Npgsql:ValueGenerationStrategy",
+                            NpgsqlValueGenerationStrategy.IdentityByDefaultColumn
+                        ),
                     MessageId = table.Column<Guid>(type: "uuid", nullable: false),
                     QueueName = table.Column<string>(type: "text", nullable: false),
                     Body = table.Column<byte[]>(type: "bytea", nullable: false),
-                    HeadersJson = table.Column<string>(type: "text", nullable: true),
+                    EnvelopeJson = table.Column<string>(type: "text", nullable: true),
                     Priority = table.Column<short>(type: "smallint", nullable: true),
                     Delay = table.Column<TimeSpan>(type: "interval", nullable: true),
-                    MessageVersion = table.Column<int>(type: "integer", nullable: false, defaultValue: 1),
-                    ExpirationTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    MessageVersion = table.Column<int>(
+                        type: "integer",
+                        nullable: false,
+                        defaultValue: 1
+                    ),
+                    ExpirationTime = table.Column<DateTimeOffset>(
+                        type: "timestamp with time zone",
+                        nullable: true
+                    ),
                     SchedulingTokenId = table.Column<Guid>(type: "uuid", nullable: true),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    PublishedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                    CreatedAt = table.Column<DateTimeOffset>(
+                        type: "timestamp with time zone",
+                        nullable: false
+                    ),
+                    PublishedAt = table.Column<DateTimeOffset>(
+                        type: "timestamp with time zone",
+                        nullable: true
+                    ),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_OutboxMessage", x => x.Id);
-                });
+                }
+            );
 
             migrationBuilder.CreateTable(
                 name: "SomeEntities",
@@ -41,37 +59,42 @@ namespace EFCore.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: false),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                    CreatedAt = table.Column<DateTimeOffset>(
+                        type: "timestamp with time zone",
+                        nullable: false
+                    ),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SomeEntities", x => x.Id);
-                });
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_OutboxMessage_Id",
                 table: "OutboxMessage",
-                column: "Id");
+                column: "Id"
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_OutboxMessage_PublishedAt",
                 table: "OutboxMessage",
-                column: "PublishedAt");
+                column: "PublishedAt"
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_OutboxMessage_SchedulingTokenId",
                 table: "OutboxMessage",
-                column: "SchedulingTokenId");
+                column: "SchedulingTokenId"
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "OutboxMessage");
+            migrationBuilder.DropTable(name: "OutboxMessage");
 
-            migrationBuilder.DropTable(
-                name: "SomeEntities");
+            migrationBuilder.DropTable(name: "SomeEntities");
         }
     }
 }

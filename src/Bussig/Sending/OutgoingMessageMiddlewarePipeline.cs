@@ -73,7 +73,8 @@ public sealed class OutgoingMessageMiddlewarePipeline
     /// </summary>
     public static OutgoingMessageMiddlewarePipeline CreateDefault(
         IReadOnlyList<Type> userMiddleware,
-        bool attachmentsEnabled
+        bool attachmentsEnabled,
+        bool encryptionEnabled
     )
     {
         var allMiddleware = new List<Type>();
@@ -81,15 +82,23 @@ public sealed class OutgoingMessageMiddlewarePipeline
         // Default pipeline order:
         // 1. User middleware (logging, tracing, etc.)
         // 2. OutgoingAttachmentMiddleware (optional - uploads MessageData streams)
-        // 3. OutgoingSerializationMiddleware (serializes body, merges headers)
-        // 4. OutgoingSenderMiddleware (terminal - builds OutgoingMessage and sends)
+        // 3. OutgoingBodySerializationMiddleware (body bytes + envelope record, no JSON yet)
+        // 4. OutgoingEncryptionMiddleware (optional - encrypts body, sets envelope.Encryption)
+        // 5. OutgoingEnvelopeSerializationMiddleware (serializes envelope to JSON, runs last
+        //    so encryption or other middleware can mutate the envelope first)
+        // 6. OutgoingSenderMiddleware (terminal - builds OutgoingMessage and sends)
 
         allMiddleware.AddRange(userMiddleware);
         if (attachmentsEnabled)
         {
             allMiddleware.Add(typeof(OutgoingAttachmentMiddleware));
         }
-        allMiddleware.Add(typeof(OutgoingSerializationMiddleware));
+        allMiddleware.Add(typeof(OutgoingBodySerializationMiddleware));
+        if (encryptionEnabled)
+        {
+            allMiddleware.Add(typeof(OutgoingEncryptionMiddleware));
+        }
+        allMiddleware.Add(typeof(OutgoingEnvelopeSerializationMiddleware));
         allMiddleware.Add(typeof(OutgoingSenderMiddleware));
 
         return new OutgoingMessageMiddlewarePipeline(allMiddleware);
