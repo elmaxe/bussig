@@ -74,6 +74,7 @@ public static class BussigHostedServiceExtensions
             sp.GetRequiredService<IMessageSerializer>()
         ));
         services.AddSingleton<PostgresQueueCreator>();
+        services.AddSingleton<IQueueDepthProvider, PostgresQueueDepthProvider>();
         services.AddSingleton<IOutgoingMessageSender, PostgresOutgoingMessageSender>();
         services.AddSingleton<IBus, Bus>();
         // services.AddSingleton<IMessageAttachmentRepository, InMemoryMessageAttachmentRepository>();

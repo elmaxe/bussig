@@ -1043,6 +1043,213 @@ public class SqlFunctionTests
         await Assert.That(updatedState.ExtendedTimes).EqualTo(initialState.ExtendedTimes + 1);
     }
 
+    [Test]
+    public async Task QueueDepth_CountsAvailableMessages()
+    {
+        // Arrange
+        var container = await Containers.GetContainerAsync();
+        var schema = NewSchema();
+        const string queueName = "orders";
+        await using var dataSource = await CreateMigratedDataSourceAsync(
+            container,
+            schema,
+            CancellationToken.None
+        );
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        await CreateQueueAsync(connection, schema, queueName, 10);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+
+        // Act
+        var depth = await QueueDepthAsync(connection, schema, queueName);
+
+        // Assert
+        await Assert.That(depth).EqualTo(3L);
+    }
+
+    [Test]
+    public async Task QueueDepth_ExcludesDelayedMessages()
+    {
+        // Arrange
+        var container = await Containers.GetContainerAsync();
+        var schema = NewSchema();
+        const string queueName = "orders";
+        await using var dataSource = await CreateMigratedDataSourceAsync(
+            container,
+            schema,
+            CancellationToken.None
+        );
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        await CreateQueueAsync(connection, schema, queueName, 10);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+        await SendMessageAsync(connection, schema, queueName, null, null, TimeSpan.FromHours(1));
+
+        // Act
+        var depth = await QueueDepthAsync(connection, schema, queueName);
+
+        // Assert
+        await Assert.That(depth).EqualTo(1L);
+    }
+
+    [Test]
+    public async Task QueueDepth_ExcludesInFlightMessages()
+    {
+        // Arrange
+        var container = await Containers.GetContainerAsync();
+        var schema = NewSchema();
+        const string queueName = "orders";
+        await using var dataSource = await CreateMigratedDataSourceAsync(
+            container,
+            schema,
+            CancellationToken.None
+        );
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        await CreateQueueAsync(connection, schema, queueName, 10);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+
+        // Act - lock one message, leaving it in-flight for the next 30s
+        await GetMessageAsync(
+            connection,
+            schema,
+            queueName,
+            Guid.NewGuid(),
+            TimeSpan.FromSeconds(30)
+        );
+        var depth = await QueueDepthAsync(connection, schema, queueName);
+
+        // Assert
+        await Assert.That(depth).EqualTo(1L);
+    }
+
+    [Test]
+    public async Task QueueDepth_ExcludesRetryExhaustedMessages()
+    {
+        // Arrange
+        var container = await Containers.GetContainerAsync();
+        var schema = NewSchema();
+        const string queueName = "orders";
+        await using var dataSource = await CreateMigratedDataSourceAsync(
+            container,
+            schema,
+            CancellationToken.None
+        );
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        await CreateQueueAsync(connection, schema, queueName, 3);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+
+        // Drive one message to its delivery limit so it is no longer available
+        await using var exhaustCommand = new NpgsqlCommand(
+            $"""
+            UPDATE "{schema}".message_delivery
+            SET delivery_count = max_delivery_count
+            WHERE message_delivery_id = (
+                SELECT MIN(message_delivery_id) FROM "{schema}".message_delivery
+            );
+            """,
+            connection
+        );
+        await exhaustCommand.ExecuteNonQueryAsync();
+
+        // Act
+        var depth = await QueueDepthAsync(connection, schema, queueName);
+
+        // Assert
+        await Assert.That(depth).EqualTo(1L);
+    }
+
+    [Test]
+    public async Task QueueDepth_RespectsCap()
+    {
+        // Arrange
+        var container = await Containers.GetContainerAsync();
+        var schema = NewSchema();
+        const string queueName = "orders";
+        await using var dataSource = await CreateMigratedDataSourceAsync(
+            container,
+            schema,
+            CancellationToken.None
+        );
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        await CreateQueueAsync(connection, schema, queueName, 10);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+        await SendMessageAsync(connection, schema, queueName, null, null, null);
+
+        // Act
+        var depth = await QueueDepthAsync(connection, schema, queueName, cap: 2);
+
+        // Assert
+        await Assert.That(depth).EqualTo(2L);
+    }
+
+    [Test]
+    public async Task QueueDepth_UnknownQueue_Throws()
+    {
+        // Arrange
+        var container = await Containers.GetContainerAsync();
+        var schema = NewSchema();
+        await using var dataSource = await CreateMigratedDataSourceAsync(
+            container,
+            schema,
+            CancellationToken.None
+        );
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        // Act
+        var action = async () => await QueueDepthAsync(connection, schema, "does-not-exist");
+
+        // Assert
+        await Assert.That(action).Throws<PostgresException>();
+    }
+
+    [Test]
+    public async Task QueueDepthProvider_ReturnsAvailableCount()
+    {
+        // Arrange
+        var container = await Containers.GetContainerAsync();
+        var schema = NewSchema();
+        const string queueName = "orders";
+        await using var dataSource = await CreateMigratedDataSourceAsync(
+            container,
+            schema,
+            CancellationToken.None
+        );
+        await using (var connection = await dataSource.OpenConnectionAsync())
+        {
+            await CreateQueueAsync(connection, schema, queueName, 10);
+            await SendMessageAsync(connection, schema, queueName, null, null, null);
+            await SendMessageAsync(connection, schema, queueName, null, null, null);
+        }
+
+        var provider = new Bussig.PostgresQueueDepthProvider(
+            dataSource,
+            Options.Create(
+                new PostgresSettings
+                {
+                    ConnectionString = container.GetConnectionString(),
+                    Schema = schema,
+                }
+            )
+        );
+
+        // Act
+        var depth = await provider.GetDepthAsync(
+            queueName,
+            cancellationToken: CancellationToken.None
+        );
+
+        // Assert
+        await Assert.That(depth).EqualTo(2L);
+    }
+
     private static string NewSchema() => $"bussig_test_{Guid.NewGuid():N}";
 
     private static async Task<NpgsqlDataSource> CreateMigratedDataSourceAsync(
@@ -1168,6 +1375,23 @@ public class SqlFunctionTests
         command.Parameters.Add(new NpgsqlParameter<short> { TypedValue = type });
         var result = await command.ExecuteScalarAsync();
         return Convert.ToInt64(result, CultureInfo.InvariantCulture);
+    }
+
+    private static async Task<long> QueueDepthAsync(
+        NpgsqlConnection connection,
+        string schema,
+        string queueName,
+        long? cap = null
+    )
+    {
+        var sql = string.Format(CultureInfo.InvariantCulture, PsqlStatements.QueueDepth, schema);
+        return await ExecuteScalarLongAsync(
+            connection,
+            sql,
+            CancellationToken.None,
+            new NpgsqlParameter<string> { TypedValue = queueName },
+            new NpgsqlParameter<long?> { TypedValue = cap }
+        );
     }
 
     private static async Task<object?> ExecuteScalarAsync(

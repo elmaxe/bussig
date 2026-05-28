@@ -15,6 +15,9 @@ public static class PsqlStatements
     public static readonly CompositeFormat GetMessages = CompositeFormat.Parse(
         """SELECT * FROM "{0}".get_messages($1, $2, $3, $4);"""
     );
+    public static readonly CompositeFormat QueueDepth = CompositeFormat.Parse(
+        """SELECT * FROM "{0}".queue_depth($1, $2);"""
+    );
     public static readonly CompositeFormat CompleteMessage = CompositeFormat.Parse(
         """SELECT * FROM "{0}".complete_message($1, $2);"""
     );

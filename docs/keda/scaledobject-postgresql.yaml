@@ -1,0 +1,29 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: bussig-pg-auth
+spec:
+  secretTargetRef:
+    - parameter: connection
+      name: bussig-keda-db
+      key: connectionString
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: testmessage-consumer
+spec:
+  scaleTargetRef:
+    name: testmessage-consumer        # the Deployment running the Bussig consumer
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: postgresql
+      metadata:
+        # 2nd arg caps the scan; targetQueryValue ~= pending msgs per replica
+        query: "SELECT bussig.queue_depth('urn:message:Playground:TestMessage', 10000)"
+        targetQueryValue: "20"
+      authenticationRef:
+        name: bussig-pg-auth

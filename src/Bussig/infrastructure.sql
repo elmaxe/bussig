@@ -139,6 +139,36 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+CREATE OR REPLACE FUNCTION "{0}".queue_depth(
+    a_queue_name        TEXT
+,   a_cap               BIGINT DEFAULT NULL   -- NULL = exact count; otherwise stop scanning at a_cap
+) RETURNS BIGINT AS
+$$
+DECLARE
+    v_queue_id  BIGINT;
+    v_count     BIGINT;
+BEGIN
+    SELECT q.queue_id INTO v_queue_id
+    FROM "{0}".queues q
+    WHERE q.name = a_queue_name AND q.type = 1;
+
+    IF v_queue_id IS NULL THEN
+        RAISE EXCEPTION 'Queue not found: %s', a_queue_name;
+    END IF;
+
+    SELECT COUNT(*) INTO v_count FROM (
+        SELECT 1 FROM "{0}".message_delivery md
+        WHERE md.queue_id = v_queue_id
+          AND md.visible_at <= (NOW() AT TIME ZONE 'utc')
+          AND md.delivery_count < md.max_delivery_count
+          AND md.lock_id IS NULL
+        LIMIT a_cap   -- NULL LIMIT scans all matching rows (exact); a number caps the scan
+    ) s;
+
+    RETURN v_count;
+END;
+$$ LANGUAGE plpgsql;
+
 CREATE OR REPLACE FUNCTION "{0}".complete_message(
     a_message_delivery_id   BIGINT
 ,   a_lock_id               UUID
