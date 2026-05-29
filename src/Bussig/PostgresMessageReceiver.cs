@@ -95,7 +95,7 @@ public sealed class PostgresMessageReceiver : IMessageLockRenewer
                     // queue_id = reader.GetInt64(3)
                     VisibleAt = reader.GetDateTime(4),
                     Body = reader.IsDBNull(5) ? [] : reader.GetFieldValue<byte[]>(5),
-                    Headers = reader.IsDBNull(6) ? null : reader.GetString(6),
+                    Envelope = reader.IsDBNull(6) ? null : reader.GetString(6),
                     MessageDeliveryHeaders = reader.IsDBNull(7) ? null : reader.GetString(7),
                     MessageVersion = reader.GetInt32(8),
                     // scheduling_token_id = reader.IsDBNull(9) ? null : reader.GetGuid(9)

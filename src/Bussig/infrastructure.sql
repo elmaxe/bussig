@@ -30,7 +30,7 @@ SELECT "{0}".add_constraint_if_not_exists('queues', 'unique_queue', 'ALTER TABLE
 CREATE TABLE IF NOT EXISTS "{0}".messages (
         message_id              UUID            NOT NULL PRIMARY KEY
     ,   body                    BYTEA           NULL
-    ,   headers                 JSONB           NULL
+    ,   envelope                JSONB           NULL
     ,   message_version         INTEGER         NOT NULL DEFAULT 0
     ,   scheduling_token_id     UUID            NULL                    -- used when scheduling. Needs to be used when cancelling a scheduled message
 );
@@ -76,7 +76,7 @@ CREATE OR REPLACE FUNCTION "{0}".get_messages(
     ,   queue_id                    BIGINT
     ,   visible_at                  TIMESTAMPTZ
     ,   body                        BYTEA
-    ,   headers                     JSONB
+    ,   envelope                    JSONB
     ,   message_delivery_headers    JSONB
     ,   message_version             INTEGER
     ,   scheduling_token_id         UUID
@@ -126,7 +126,7 @@ BEGIN
                     umd.queue_id,
                     umd.visible_at,
                     m.body,
-                    m.headers,
+                    m.envelope,
                     umd.message_delivery_headers,
                     m.message_version,
                     m.scheduling_token_id,
@@ -389,7 +389,7 @@ CREATE OR REPLACE FUNCTION "{0}".send_message(
 ,   a_priority              SMALLINT    DEFAULT NULL
 ,   a_body                  BYTEA       DEFAULT NULL
 ,   a_delay                 INTERVAL    DEFAULT INTERVAL '0 seconds'
-,   a_headers               JSONB       DEFAULT NULL
+,   a_envelope              JSONB       DEFAULT NULL
 ,   a_message_version       INTEGER     DEFAULT 0
 ,   a_expiration_time       TIMESTAMPTZ DEFAULT NULL
 ,   a_scheduling_token_id   UUID        DEFAULT NULL
@@ -414,8 +414,8 @@ BEGIN
         v_visible_at = v_visible_at + a_delay;
     END IF;
 
-    INSERT INTO "{0}".messages(message_id, body, headers, message_version, scheduling_token_id)
-    VALUES (a_message_id, a_body, a_headers, a_message_version, a_scheduling_token_id);
+    INSERT INTO "{0}".messages(message_id, body, envelope, message_version, scheduling_token_id)
+    VALUES (a_message_id, a_body, a_envelope, a_message_version, a_scheduling_token_id);
 
     INSERT INTO "{0}".message_delivery(message_id, queue_id, priority, visible_at, enqueued_at, delivery_count, max_delivery_count, expiration_time)
     VALUES (a_message_id, v_queue_id, COALESCE(a_priority, 16384), v_visible_at, v_enqueued_at, 0, v_max_delivery_count, a_expiration_time);
@@ -517,7 +517,7 @@ CREATE OR REPLACE FUNCTION "{0}".peek_deadletters(
     ,   visible_at                  TIMESTAMPTZ
     ,   message_id                  UUID
     ,   body                        BYTEA
-    ,   headers                     JSONB
+    ,   envelope                    JSONB
     ,   message_version             INTEGER
     ,   scheduling_token_id         UUID
 ) AS
@@ -546,7 +546,7 @@ BEGIN
              ,   md.visible_at
              ,   m.message_id
              ,   m.body
-             ,   m.headers
+             ,   m.envelope
              ,   m.message_version
              ,   m.scheduling_token_id
         FROM "{0}".message_delivery md

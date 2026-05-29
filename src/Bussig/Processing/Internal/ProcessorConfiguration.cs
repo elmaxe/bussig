@@ -23,4 +23,9 @@ internal sealed record ProcessorConfiguration
     /// Whether attachments are enabled.
     /// </summary>
     public bool AttachmentsEnabled { get; init; }
+
+    /// <summary>
+    /// Whether body encryption is enabled.
+    /// </summary>
+    public bool EncryptionEnabled { get; init; }
 }

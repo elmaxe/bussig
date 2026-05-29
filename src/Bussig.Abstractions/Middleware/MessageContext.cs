@@ -84,16 +84,24 @@ public sealed class MessageContext
     > AbandonAllAsync { get; init; }
 
     /// <summary>
-    /// The message envelopes containing metadata and payloads.
-    /// Set by EnvelopeMiddleware after deserialization.
+    /// Parsed message envelopes for each incoming message.
+    /// Set by EnvelopeDeserializationMiddleware (runs first on receive).
     /// </summary>
-    public IReadOnlyList<MessageEnvelope<object>>? Envelopes { get; set; }
+    public IReadOnlyList<MessageEnvelope>? Envelopes { get; set; }
 
     /// <summary>
     /// Convenience accessor for single-message envelope.
     /// Returns the first envelope when set.
     /// </summary>
-    public MessageEnvelope<object>? Envelope => Envelopes?[0];
+    public MessageEnvelope? Envelope => Envelopes?[0];
+
+    /// <summary>
+    /// The raw body bytes after any decryption transform. Initialized from
+    /// <see cref="IncomingMessage.Body"/> by EnvelopeDeserializationMiddleware and rewritten by
+    /// IncomingDecryptionMiddleware when an encrypted envelope is encountered. Body deserialization
+    /// reads from this collection rather than the raw <see cref="Messages"/> bodies.
+    /// </summary>
+    public IList<byte[]>? Bodies { get; set; }
 
     /// <summary>
     /// The delivery information for each message.

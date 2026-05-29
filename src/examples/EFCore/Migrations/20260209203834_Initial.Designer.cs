@@ -45,7 +45,7 @@ namespace EFCore.Migrations
                     b.Property<DateTimeOffset?>("ExpirationTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("HeadersJson")
+                    b.Property<string>("EnvelopeJson")
                         .HasColumnType("text");
 
                     b.Property<Guid>("MessageId")

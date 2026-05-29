@@ -64,7 +64,7 @@ public class PostgresOutboxSqlStatementProviderTests
         await Assert.That(sql).Contains("\"MessageId\"");
         await Assert.That(sql).Contains("\"QueueName\"");
         await Assert.That(sql).Contains("\"Body\"");
-        await Assert.That(sql).Contains("\"HeadersJson\"");
+        await Assert.That(sql).Contains("\"EnvelopeJson\"");
         await Assert.That(sql).Contains("\"Priority\"");
         await Assert.That(sql).Contains("\"Delay\"");
         await Assert.That(sql).Contains("\"MessageVersion\"");
@@ -83,7 +83,7 @@ public class PostgresOutboxSqlStatementProviderTests
             MessageId = "msg_id",
             QueueName = "queue",
             Body = "payload",
-            HeadersJson = "headers",
+            EnvelopeJson = "envelope",
             Priority = "prio",
             Delay = "delay_ms",
             MessageVersion = "ver",
@@ -109,7 +109,7 @@ public class PostgresOutboxSqlStatementProviderTests
             MessageId = "MessageId",
             QueueName = "QueueName",
             Body = "Body",
-            HeadersJson = "HeadersJson",
+            EnvelopeJson = "EnvelopeJson",
             Priority = "Priority",
             Delay = "Delay",
             MessageVersion = "MessageVersion",

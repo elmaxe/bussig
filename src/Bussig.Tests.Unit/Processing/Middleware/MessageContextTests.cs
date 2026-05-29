@@ -309,7 +309,7 @@ public class MessageContextTests
             MessageDeliveryId = 1,
             LockId = Guid.NewGuid(),
             Body = [],
-            Headers = null,
+            Envelope = null,
             MessageDeliveryHeaders = null,
             DeliveryCount = 1,
             MaxDeliveryCount = 5,
@@ -321,17 +321,14 @@ public class MessageContextTests
         };
     }
 
-    private static MessageEnvelope<object> CreateEnvelope(Guid messageId)
+    private static MessageEnvelope CreateEnvelope(Guid messageId)
     {
-        return new MessageEnvelope<object>
+        return new MessageEnvelope
         {
-            Envelope = new MessageEnvelope
-            {
-                MessageId = messageId,
-                SentAt = DateTimeOffset.UtcNow,
-                MessageTypes = ["TestMessage"],
-            },
-            Payload = new TestMessage(),
+            MessageId = messageId,
+            SentAt = DateTimeOffset.UtcNow,
+            MessageTypes = ["TestMessage"],
+            ContentType = "application/json",
         };
     }
 

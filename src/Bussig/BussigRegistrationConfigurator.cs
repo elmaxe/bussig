@@ -37,6 +37,11 @@ public class BussigRegistrationConfigurator : IBussigRegistrationConfigurator
     public bool AttachmentsEnabled { get; internal set; }
 
     /// <summary>
+    /// Gets whether body encryption is enabled.
+    /// </summary>
+    public bool EncryptionEnabled { get; internal set; }
+
+    /// <summary>
     /// Gets the attachment options configuration action.
     /// </summary>
     internal Action<AttachmentOptions>? ConfigureAttachmentOptions { get; set; }

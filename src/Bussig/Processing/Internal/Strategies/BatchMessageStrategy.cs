@@ -157,6 +157,7 @@ internal sealed class BatchMessageStrategy : IMessageProcessingStrategy
             _config.GlobalMiddleware,
             _config.Options.Middleware.MiddlewareTypes,
             _config.AttachmentsEnabled,
+            _config.EncryptionEnabled,
             scope.ServiceProvider
         );
 

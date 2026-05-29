@@ -183,7 +183,7 @@ public class MessageMiddlewarePipelineTests
             MessageDeliveryId = 1,
             LockId = Guid.NewGuid(),
             Body = [],
-            Headers = null,
+            Envelope = null,
             MessageDeliveryHeaders = null,
             DeliveryCount = 1,
             MaxDeliveryCount = 5,

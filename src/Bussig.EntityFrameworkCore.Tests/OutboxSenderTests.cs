@@ -46,7 +46,7 @@ public class OutboxSenderTests
         await Assert.That(entity.MessageId).IsEqualTo(message.MessageId);
         await Assert.That(entity.QueueName).IsEqualTo(message.QueueName);
         await Assert.That(entity.Body).IsEqualTo(message.Body);
-        await Assert.That(entity.HeadersJson).IsEqualTo(message.HeadersJson);
+        await Assert.That(entity.EnvelopeJson).IsEqualTo(message.EnvelopeJson);
         await Assert.That(entity.Priority).IsEqualTo(message.Priority);
         await Assert.That(entity.Delay).IsEqualTo(message.Delay);
         await Assert.That(entity.MessageVersion).IsEqualTo(message.MessageVersion);

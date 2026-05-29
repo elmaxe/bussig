@@ -6,7 +6,7 @@ public sealed record OutboxColumnMap
     public required string MessageId { get; init; }
     public required string QueueName { get; init; }
     public required string Body { get; init; }
-    public required string HeadersJson { get; init; }
+    public required string EnvelopeJson { get; init; }
     public required string Priority { get; init; }
     public required string Delay { get; init; }
     public required string MessageVersion { get; init; }

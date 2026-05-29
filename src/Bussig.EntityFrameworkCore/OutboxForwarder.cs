@@ -77,7 +77,7 @@ internal sealed class OutboxForwarder<TDbContext>(
                 msg.MessageId,
                 msg.QueueName,
                 msg.Body,
-                msg.HeadersJson ?? "{}"
+                msg.EnvelopeJson ?? "{}"
             )
             {
                 Priority = msg.Priority,
@@ -154,7 +154,11 @@ internal sealed class OutboxForwarder<TDbContext>(
             MessageId = GetColumnName(entityType, nameof(OutboxMessage.MessageId), storeObject),
             QueueName = GetColumnName(entityType, nameof(OutboxMessage.QueueName), storeObject),
             Body = GetColumnName(entityType, nameof(OutboxMessage.Body), storeObject),
-            HeadersJson = GetColumnName(entityType, nameof(OutboxMessage.HeadersJson), storeObject),
+            EnvelopeJson = GetColumnName(
+                entityType,
+                nameof(OutboxMessage.EnvelopeJson),
+                storeObject
+            ),
             Priority = GetColumnName(entityType, nameof(OutboxMessage.Priority), storeObject),
             Delay = GetColumnName(entityType, nameof(OutboxMessage.Delay), storeObject),
             MessageVersion = GetColumnName(
