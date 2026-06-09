@@ -14,12 +14,14 @@
     <Project Path="src/Bussig.EntityFrameworkCore.Tests/Bussig.EntityFrameworkCore.Tests.csproj" />
     <Project Path="src/Bussig.Tests.Unit/Bussig.Tests.Unit.csproj" />
     <Project Path="src/Bussig.Azure.Postgres.Tests/Bussig.Azure.Postgres.Tests.csproj" />
+    <Project Path="src/Bussig.Quartz.Tests/Bussig.Quartz.Tests.csproj" />
   </Folder>
   <Project Path="src/Bussig.Abstractions/Bussig.Abstractions.csproj" />
   <Project Path="src/Bussig.Azure.Postgres/Bussig.Azure.Postgres.csproj" />
   <Project Path="src/Bussig.Azure.Storage/Bussig.Azure.Storage.csproj" />
   <Project Path="src/Bussig/Bussig.csproj" />
   <Project Path="src/Bussig.EntityFrameworkCore/Bussig.EntityFrameworkCore.csproj" />
+  <Project Path="src/Bussig.Quartz/Bussig.Quartz.csproj" />
   <Project Path="src/examples/EFCore/EFCore.csproj" />
   <Project Path="src/examples/Playground/Playground.csproj" />
 </Solution>
