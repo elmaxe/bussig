@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Bussig.EntityFrameworkCore\Bussig.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\Bussig.Quartz\Bussig.Quartz.csproj" />
     <ProjectReference Include="..\..\Bussig\Bussig.csproj" />
   </ItemGroup>
 </Project>

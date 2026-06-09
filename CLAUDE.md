@@ -53,6 +53,9 @@ dotnet csharpier check .
 │                Bussig.Azure.Storage                       │
 │  Azure Blob Storage attachment repository                │
 ├──────────────────────────────────────────────────────────┤
+│                    Bussig.Quartz                          │
+│  Quartz.NET recurring/cron jobs (clustered AdoJobStore)  │
+├──────────────────────────────────────────────────────────┤
 │                      PostgreSQL                          │
 │  PL/pgSQL functions (get_messages, send_message, etc.)   │
 │  Tables: queues, messages, message_delivery, locks       │
@@ -73,6 +76,7 @@ dotnet csharpier check .
 - `src/Bussig/` - Core PostgreSQL implementation (Bus, migrations, serialization, middleware, DI)
 - `src/Bussig.EntityFrameworkCore/` - EF Core outbox pattern (provider-agnostic, depends on `Microsoft.EntityFrameworkCore.Relational`)
 - `src/Bussig.Azure.Storage/` - Azure Blob Storage attachment repository (claim check pattern)
+- `src/Bussig.Quartz/` - Quartz.NET recurring (cron) jobs; per-environment schedules via `IConfiguration`, clustered PostgreSQL AdoJobStore (`AddBussigQuartz`)
 - `src/Bussig.Tests.Unit/` - Unit tests (TUnit framework)
 - `src/Bussig.Tests.Integration/` - Integration tests with TestContainers
 - `src/Bussig.EntityFrameworkCore.Tests/` - EF Core outbox tests

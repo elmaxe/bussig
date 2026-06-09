@@ -4,6 +4,7 @@ using Bussig.Abstractions;
 using Bussig.Abstractions.Messages;
 using Bussig.Configuration;
 using Bussig.EntityFrameworkCore;
+using Bussig.Quartz;
 using Microsoft.EntityFrameworkCore;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -35,6 +36,24 @@ builder
     .AddBussigHostedService()
     .AddBussigOutbox<AppDbContext>()
     .UseNpgsql();
+
+// Recurring (cron) jobs. Schedules can be overridden per environment via
+// appsettings.{Environment}.json under "Bussig:RecurringJobs:{name}".
+builder.Services.AddBussigQuartz(
+    builder.Configuration,
+    q =>
+    {
+        // On schedule, publish a message handled by ExampleProcessor.
+        q.AddRecurringMessage<ExampleMessage>(
+            name: "example",
+            defaultCron: "0/15 * * * * ?", // every 15 seconds
+            factory: _ => new ExampleMessage { Name = "scheduled" }
+        );
+
+        // On schedule, invoke a handler directly.
+        q.AddRecurringJob<HeartbeatJob>(name: "heartbeat", defaultCron: "0/30 * * * * ?");
+    }
+);
 
 builder.Services.AddHostedService<MigrateDb>();
 builder.Services.AddHostedService<SendTestMessage>();
@@ -97,6 +116,18 @@ sealed class SendTestMessage(
         await bus.SendAsync(new ExampleMessage { Name = entity.Name }, stoppingToken);
 
         await dbContext.SaveChangesAsync(stoppingToken);
+    }
+}
+
+sealed class HeartbeatJob(ILogger<HeartbeatJob> logger) : IRecurringJob
+{
+    public Task RunAsync(
+        RecurringJobContext context,
+        CancellationToken cancellationToken = default
+    )
+    {
+        logger.LogInformation("Heartbeat from recurring job '{JobName}'", context.JobName);
+        return Task.CompletedTask;
     }
 }
 
